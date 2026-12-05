@@ -55,7 +55,6 @@
   <tbody>
     <tr><td><code>SimpleControl.h / .cpp</code></td><td>Eget bibliotek med PI-regulator og lavpassfilter</td></tr>
     <tr><td><code>AirHeaterIoT.ino</code></td><td>Hovedprogrammet: I/O, simulator, kommandoer, Wi-Fi og ThingSpeak</td></tr>
-    <tr><td><code>GigaDisplayHMI.h</code></td><td>Lokalt skjermbilde på GIGA Display Shield</td></tr>
     <tr><td><code>arduino_secrets.h</code></td><td>Wi-Fi-passord og API-nøkkel (deles ikke)</td></tr>
     <tr><td><code>MainForm.cs</code></td><td>HMI-et på PC-en</td></tr>
   </tbody>
@@ -75,45 +74,34 @@
 
 <h2 id="bibliotek">SimpleControl-biblioteket</h2>
 <p>Regulatoren og filteret ligger i et eget bibliotek. Da blir hovedprogrammet ryddigere, og biblioteket kan brukes
-igjen i andre prosjekter. <a href="#kode1">Kodeutdrag 1</a> viser PI-regulatoren.</p>
+igjen i andre prosjekter. <a href="#kode1">Kodeutdrag 1</a> viser hvordan avviket, P-leddet og I-leddet regnes ut.</p>
 
 <figure class="code" id="kode1">
-  <pre><code class="language-cpp">float PIController::update(float setpoint, float measurement) {
+  <pre><code class="language-cpp">//PI Kontroller
+float updatePIController(float setpoint, float measurement) {
+  //avvik
   const float error = setpoint - measurement;
-  const float proportional = kp_ * error;
-  const float candidateIntegral =
-      integral_ + ((ti_ &gt; 0.0f) ? kp_ * sampleTime_ * error / ti_ : 0.0f);
-  const float candidateOutput = proportional + candidateIntegral;
 
-  // Conditional integration prevents windup when saturation and error point
-  // in the same direction. Integration is allowed when it moves the output
-  // back toward the valid range.
-  const bool saturatingHigh = candidateOutput &gt; maximum_ &amp;&amp; error &gt; 0.0f;
-  const bool saturatingLow = candidateOutput &lt; minimum_ &amp;&amp; error &lt; 0.0f;
-  if (!saturatingHigh &amp;&amp; !saturatingLow) {
-    integral_ = candidateIntegral;
-  }
+  //p-ledd
+  const float proporsjonal = kp * error;
 
-  output_ = clamp(proportional + integral_);
-  return output_;
-}</code></pre>
-  <figcaption><b>Kodeutdrag 1:</b> PI-regulatoren med anti-windup. (<code>SimpleControl.cpp</code>, linje 19–37)</figcaption>
+  //I-ledd
+  const float Integral = integral + (kp * SampleTime / ti) * error;</code></pre>
+  <figcaption><b>Kodeutdrag 1:</b> Starten på PI-regulatoren: avvik, P-ledd og I-ledd (samme formler som i <a href="metode.html#fig6">figur 6</a>).</figcaption>
 </figure>
 
 <h2 id="arduino">Arduino-programmet</h2>
 <p>Hovedløkka venter aldri på noe. Hver 100. ms tas ett reguleringssteg, og hvert 20. sekund sendes data til ThingSpeak
-(<a href="#kode3">kodeutdrag 3</a>). I hvert reguleringssteg leses temperaturen fra simulatoren eller sensoren. Så
-filtreres den, regulatoren regner ut nytt pådrag, og det skrives til utgangen (<a href="#kode4">kodeutdrag 4</a>).</p>
+(<a href="#kode3">kodeutdrag 3</a>). I hvert reguleringssteg leses temperaturen fra simulatoren
+(<a href="#kode2">kodeutdrag 2</a>). Så filtreres den, PI-regulatoren regner ut nytt pådrag
+(<a href="#kode1">kodeutdrag 1</a>), og det skrives til utgangen.</p>
 
 <figure class="code" id="kode2">
-  <pre><code class="language-cpp">float updateSimulator(float inputVoltage) {
-  const float steadyState = AMBIENT_C + MODEL_GAIN_C_PER_V * inputVoltage;
-  simulatedTemperatureC +=
-      SAMPLE_TIME_S * (steadyState - simulatedTemperatureC) /
-      MODEL_TIME_CONSTANT_S;
-  return simulatedTemperatureC;
-}</code></pre>
-  <figcaption><b>Kodeutdrag 2:</b> Simulatoren (modellen fra <a href="metode.html#fig5">figur 5</a>). (<code>AirHeaterIoT.ino</code>, linje 93–99)</figcaption>
+  <pre><code class="language-cpp">//førsteordensmodell:
+//T(k+1) = T(k) + Ts/tau * (T_slutt - T(k))
+Temperatur_sim += SampleTime / tau * (Temp_amb - Temperatur_sim) ;
+return Temperatur_sim;</code></pre>
+  <figcaption><b>Kodeutdrag 2:</b> Simulatoren (modellen fra <a href="metode.html#fig5">figur 5</a>).</figcaption>
 </figure>
 
 <figure class="code" id="kode3">
@@ -131,29 +119,6 @@ filtreres den, regulatoren regner ut nytt pådrag, og det skrives til utgangen (
   <figcaption><b>Kodeutdrag 3:</b> Tidsstyringen i <code>loop()</code>. (<code>AirHeaterIoT.ino</code>, linje 374–384)</figcaption>
 </figure>
 
-<figure class="code" id="kode4">
-  <pre><code class="language-cpp">void controlStep() {
-  updateHardwareSetpoint();
-
-  if (runMode == RunMode::SIM) {
-    rawTemperatureC = updateSimulator(controlVoltage);
-  } else {
-    if (sensorType == SensorType::TMP36) rawTemperatureC = readTmp36C();
-    else if (sensorType == SensorType::THERMISTOR) rawTemperatureC = readThermistorC();
-    else rawTemperatureC = readAirHeaterC();
-  }
-
-  filteredTemperatureC = measurementFilter.update(rawTemperatureC);
-  controlVoltage = controller.update(setpointC, filteredTemperatureC);
-
-  if (runMode == RunMode::SIM || !realOutputEnabled) {
-    writeControlVoltage(0.0f);
-  } else {
-    writeControlVoltage(controlVoltage);
-  }</code></pre>
-  <figcaption><b>Kodeutdrag 4:</b> Starten på et reguleringssteg. (<code>AirHeaterIoT.ino</code>, linje 300–318)</figcaption>
-</figure>
-
 <h2 id="seriell">Kommunikasjon med PC</h2>
 <p>HMI-et og Arduinoen snakker sammen over USB med vanlige tekstlinjer (115 200 baud). Det gjør det enkelt å teste med
 Serial Monitor også.</p>
@@ -169,7 +134,7 @@ Serial Monitor også.</p>
   </tbody>
 </table>
 
-<figure class="code" id="kode5">
+<figure class="code" id="kode4">
   <pre><code class="language-cpp">void processCommand(String command) {
   command.trim();
   command.toUpperCase();
@@ -188,7 +153,7 @@ Serial Monitor også.</p>
     runMode = RunMode::REAL;
     realOutputEnabled = false;
     controller.reset(0.0f);</code></pre>
-  <figcaption><b>Kodeutdrag 5:</b> En del av koden som tolker kommandoene. Verdiene begrenses før de brukes. (<code>AirHeaterIoT.ino</code>, linje 228–245)</figcaption>
+  <figcaption><b>Kodeutdrag 4:</b> En del av koden som tolker kommandoene. Verdiene begrenses før de brukes. (<code>AirHeaterIoT.ino</code>, linje 228–245)</figcaption>
 </figure>
 
 <h2 id="thingspeak">ThingSpeak</h2>
@@ -196,7 +161,7 @@ Serial Monitor også.</p>
 nettadresse, og svaret leses senere, slik at reguleringen ikke må vente på nettet. Grafene fra ThingSpeak ligger under
 <a href="resultater.html#fig10">Resultater</a>.</p>
 
-<figure class="code" id="kode6">
+<figure class="code" id="kode5">
   <pre><code class="language-cpp">  // ThingSpeak 2.1.1 does not compile for the GIGA&#x27;s mbed_giga core. Use
   // ThingSpeak&#x27;s documented HTTP update endpoint and inspect its response.
   String path = &quot;/update?api_key=&quot;;
@@ -211,13 +176,13 @@ nettadresse, og svaret leses senere, slik at reguleringen ikke må vente på net
   path += String(rawTemperatureC, 2);
   path += &quot;&amp;field5=&quot;;
   path += String(runMode == RunMode::SIM ? 0 : 1);</code></pre>
-  <figcaption><b>Kodeutdrag 6:</b> Slik settes forespørselen til ThingSpeak sammen. API-nøkkelen ligger i <code>arduino_secrets.h</code>. (<code>AirHeaterIoT.ino</code>, linje 148–161)</figcaption>
+  <figcaption><b>Kodeutdrag 5:</b> Slik settes forespørselen til ThingSpeak sammen. API-nøkkelen ligger i <code>arduino_secrets.h</code>. (<code>AirHeaterIoT.ino</code>, linje 148–161)</figcaption>
 </figure>
 
 <h2 id="hmi">C#-HMI</h2>
 <p>I HMI-et velger man COM-port og kobler til. Deretter kan man endre settpunkt, K<sub>p</sub> og T<sub>i</sub>
 og følge temperaturen i en graf (<a href="#fig9">figur 9</a>). Programmet leser data fra Arduinoen hver 100. ms
-(<a href="#kode7">kodeutdrag 7</a>) og sender kommandoer som tekst (<a href="#kode8">kodeutdrag 8</a>).</p>
+(<a href="#kode6">kodeutdrag 6</a>) og sender kommandoer som tekst (<a href="#kode7">kodeutdrag 7</a>).</p>
 
 <figure id="fig9">
   <a href="images/hmi_skjermbilde.png"><img src="images/hmi_skjermbilde.png" alt="Skjermbilde av C#-HMI" loading="lazy"></a>
@@ -233,7 +198,7 @@ temperaturen (blå) følger etter.</p>
   <figcaption><b>Video 1:</b> HMI-et i bruk (uten lyd, 67 s).</figcaption>
 </figure>
 
-<figure class="code" id="kode7">
+<figure class="code" id="kode6">
   <pre><code class="language-csharp">    private void ProcessLine(string line)
     {
         if (!line.StartsWith(&quot;DATA,&quot;)) return;
@@ -249,10 +214,10 @@ temperaturen (blå) følger etter.</p>
         modeValue.Text = $&quot;{p[6]} / {p[7]}&quot;;
         plot.AddPoint(t, sp, temp, u);
     }</code></pre>
-  <figcaption><b>Kodeutdrag 7:</b> Tolking av data fra Arduinoen. (<code>MainForm.cs</code>, linje 173–187)</figcaption>
+  <figcaption><b>Kodeutdrag 6:</b> Tolking av data fra Arduinoen. (<code>MainForm.cs</code>, linje 173–187)</figcaption>
 </figure>
 
-<figure class="code" id="kode8">
+<figure class="code" id="kode7">
   <pre><code class="language-csharp">    private void SendSettings()
     {
         Send($&quot;SETPOINT={setpoint.Value.ToString(CultureInfo.InvariantCulture)}&quot;);
@@ -276,7 +241,7 @@ temperaturen (blå) følger etter.</p>
             MessageBox.Show(ex.Message, &quot;Serial connection&quot;);
         }
     }</code></pre>
-  <figcaption><b>Kodeutdrag 8:</b> Sending av kommandoer til Arduinoen. (<code>MainForm.cs</code>, linje 123–145)</figcaption>
+  <figcaption><b>Kodeutdrag 7:</b> Sending av kommandoer til Arduinoen. (<code>MainForm.cs</code>, linje 123–145)</figcaption>
 </figure>
 
 </main>

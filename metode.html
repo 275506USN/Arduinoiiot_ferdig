@@ -62,8 +62,8 @@
 ganger det med omtrent 1,5 (<a href="#fig4">figur 4</a>). Koblingen er vist i <a href="#fig3">figur 3</a>.</p>
 
 <figure id="fig3">
-  <a href="images/giga_wiring.png"><img src="images/giga_wiring.png" alt="Koblingsskjema" loading="lazy"></a>
-  <figcaption><b>Figur 3:</b> Forenklet koblingsskjema.</figcaption>
+  <a href="images/koblingsskjema.png"><img src="images/koblingsskjema.png" alt="Koblingsskjema" loading="lazy"></a>
+  <figcaption><b>Figur 3:</b> Koblingsskjema: Arduino GIGA R1 WiFi med forsterker, spenningsdeler, knapper, potensiometer og LED.</figcaption>
 </figure>
 
 <figure id="fig4">
@@ -78,23 +78,25 @@ ganger det med omtrent 1,5 (<a href="#fig4">figur 4</a>). Koblingen er vist i <a
 sier hvor mange grader varmere det blir per volt. &tau; = 23 s sier hvor fort temperaturen endrer seg.</p>
 <p>Enkelt forklart: temperaturen vil alltid gå mot T<sub>amb</sub> + K<sub>u</sub>&middot;u, og den går raskest når den er
 langt unna. Med 2 V blir den for eksempel liggende rundt 20 + 3,5 &middot; 2 = 27 °C.</p>
-<p>På Arduinoen regnes likningen ut i små steg på 0,1 s med Euler-metoden (<a href="#fig5">figur 5</a>,
-<a href="kode.html#kode2">kodeutdrag 2</a>).</p>
+<p>På Arduinoen regnes likningen ut i små steg på T<sub>s</sub> = 0,1 s med Euler-metoden (<a href="#fig5">figur 5</a>,
+<a href="kode.html#kode2">kodeutdrag 2</a>). T<sub>slutt</sub> er temperaturen luftvarmeren ender på med det
+pådraget som gis nå, altså T<sub>slutt</sub> = T<sub>amb</sub> + K<sub>u</sub>&middot;u.</p>
 
 <figure id="fig5">
-  <a href="images/equation_model.png"><img src="images/equation_model.png" alt="Diskret modell" loading="lazy"></a>
-  <figcaption><b>Figur 5:</b> Den diskrete modellen som brukes i simulatoren.</figcaption>
+  <a href="images/formel_simulator.png"><img src="images/formel_simulator.png" alt="Diskret modell" loading="lazy"></a>
+  <figcaption><b>Figur 5:</b> Førsteordensmodellen som brukes i simulatoren.</figcaption>
 </figure>
 
 <h2 id="regulator">PI-regulator</h2>
 <p>Jeg valgte en PI-regulator. Luftvarmeren er treg, så et D-ledd ville stort sett bare forsterket støyen.
-P-leddet reagerer på hvor stort avviket er nå. I-leddet summerer avviket over tid, slik at temperaturen ender helt på
-settpunktet. Utgangen er begrenset til 0–5 V. Når den står på grensen, stopper integreringen, slik at regulatoren ikke
+Avviket (<em>error</em>) er forskjellen mellom settpunktet og den filtrerte målingen. P-leddet
+(<em>proporsjonal</em>) reagerer på hvor stort avviket er nå. I-leddet (<em>Integral</em>) summerer avviket over tid,
+slik at temperaturen ender helt på settpunktet. Pådraget er summen av P-leddet og I-leddet. Utgangen er begrenset til 0–5 V. Når den står på grensen, stopper integreringen, slik at regulatoren ikke
 skyter over etterpå (anti-windup). Se <a href="#fig6">figur 6</a> og <a href="kode.html#kode1">kodeutdrag 1</a>.</p>
 
 <figure id="fig6">
-  <a href="images/equation_pi.png"><img src="images/equation_pi.png" alt="PI-regulator" loading="lazy"></a>
-  <figcaption><b>Figur 6:</b> Diskret PI-regulator.</figcaption>
+  <a href="images/formel_pi.png"><img src="images/formel_pi.png" alt="PI-regulator" loading="lazy"></a>
+  <figcaption><b>Figur 6:</b> PI-regulatoren: avvik, P-ledd og I-ledd.</figcaption>
 </figure>
 <table>
   <caption>Tabell 2: Innstillinger.</caption>

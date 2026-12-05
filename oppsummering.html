@@ -40,7 +40,10 @@
 settpunktet uten å svinge. Det var et bevisst valg å la reguleringen gå på Arduinoen: da påvirkes den ikke av Wi-Fi eller PC-en.</p>
 <p>Verdiene i modellen (K<sub>u</sub> og &tau;) er anslag. Før systemet brukes på den ekte luftvarmeren, bør de måles,
 og regulatoren bør justeres etter det. Data sendes i dag over vanlig HTTP. Det bør byttes til HTTPS.</p>
-<p class="todo">TODO: Skriv hva som er testet på ekte maskinvare og hva som bare er simulert.</p>
+<p>Alt i dette prosjektet er testet i simuleringsmodus. Simulatoren bygger på en forenklet modell, og den ekte
+luftvarmeren vil oppføre seg litt annerledes. Den har for eksempel tidsforsinkelse, støy og varmetap som modellen ikke
+tar med. Når systemet kobles til den ekte luftvarmeren, må parameterne derfor sannsynligvis justeres. Det gjelder både
+modellen (K<sub>u</sub> og &tau;) og regulatoren (K<sub>p</sub> og T<sub>i</sub>).</p>
 
 <h2 id="konklusjon">Konklusjon</h2>
 <ul>
