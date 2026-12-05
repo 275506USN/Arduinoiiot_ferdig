@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metode – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html" class="active">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Metode</h1>
+    <p>Tilkobling, modell, regulator og filter</p>
+  </div>
+</div>
+
+<main>
+
+<div class="toc">
+  <strong>Innhold på siden</strong>
+  <ul>
+    <li><a href="#maskinvare">Tilkobling</a></li>
+    <li><a href="#modell">Modell og simulator</a></li>
+    <li><a href="#regulator">PI-regulator</a></li>
+    <li><a href="#filter">Lavpassfilter</a></li>
+    <li><a href="#drift">Simulering og ekte drift</a></li>
+  </ul>
+</div>
+
+<h2 id="maskinvare">Tilkobling</h2>
+<table>
+  <caption>Tabell 1: Pinner som brukes på Arduino GIGA.</caption>
+  <thead><tr><th>Pinne</th><th>Brukes til</th></tr></thead>
+  <tbody>
+    <tr><td>A0</td><td>Temperaturmåling (TMP36, NTC eller signalet fra luftvarmeren)</td></tr>
+    <tr><td>A1</td><td>Potensiometer for settpunkt (valgfritt)</td></tr>
+    <tr><td>D2 / D3</td><td>Knapper for å øke eller senke settpunktet</td></tr>
+    <tr><td>D6</td><td>LED som lyser sterkere jo mer varme som gis</td></tr>
+    <tr><td>DAC0</td><td>Styresignal til luftvarmeren</td></tr>
+  </tbody>
+</table>
+<p>DAC-en på GIGA-kortet gir maks 3,3 V, mens luftvarmeren vil ha 0–5 V. Derfor går signalet gjennom en forsterker som
+ganger det med omtrent 1,5 (<a href="#fig4">figur 4</a>). Koblingen er vist i <a href="#fig3">figur 3</a>.</p>
+
+<figure id="fig3">
+  <a href="images/giga_wiring.png"><img src="images/giga_wiring.png" alt="Koblingsskjema" loading="lazy"></a>
+  <figcaption><b>Figur 3:</b> Forenklet koblingsskjema.</figcaption>
+</figure>
+
+<figure id="fig4">
+  <a href="images/equation_amplifier.png"><img src="images/equation_amplifier.png" alt="Formel for forsterkning" loading="lazy"></a>
+  <figcaption><b>Figur 4:</b> Forsterkningen i forsterkeren.</figcaption>
+</figure>
+
+<h2 id="modell">Modell og simulator</h2>
+<p>For å kunne teste uten den fysiske luftvarmeren laget jeg en simulator. Den bygger på denne differensiallikningen:</p>
+<p class="equation">&tau; &middot; dT/dt = &minus;T + K<sub>u</sub> &middot; u + T<sub>amb</sub></p>
+<p>T er temperaturen, u er spenningen inn (0–5 V) og T<sub>amb</sub> er romtemperaturen (20 °C). K<sub>u</sub> = 3,5 °C/V
+sier hvor mange grader varmere det blir per volt. &tau; = 23 s sier hvor fort temperaturen endrer seg.</p>
+<p>Enkelt forklart: temperaturen vil alltid gå mot T<sub>amb</sub> + K<sub>u</sub>&middot;u, og den går raskest når den er
+langt unna. Med 2 V blir den for eksempel liggende rundt 20 + 3,5 &middot; 2 = 27 °C.</p>
+<p>På Arduinoen regnes likningen ut i små steg på 0,1 s med Euler-metoden (<a href="#fig5">figur 5</a>,
+<a href="kode.html#kode2">kodeutdrag 2</a>).</p>
+
+<figure id="fig5">
+  <a href="images/equation_model.png"><img src="images/equation_model.png" alt="Diskret modell" loading="lazy"></a>
+  <figcaption><b>Figur 5:</b> Den diskrete modellen som brukes i simulatoren.</figcaption>
+</figure>
+
+<h2 id="regulator">PI-regulator</h2>
+<p>Jeg valgte en PI-regulator. Luftvarmeren er treg, så et D-ledd ville stort sett bare forsterket støyen.
+P-leddet reagerer på hvor stort avviket er nå. I-leddet summerer avviket over tid, slik at temperaturen ender helt på
+settpunktet. Utgangen er begrenset til 0–5 V. Når den står på grensen, stopper integreringen, slik at regulatoren ikke
+skyter over etterpå (anti-windup). Se <a href="#fig6">figur 6</a> og <a href="kode.html#kode1">kodeutdrag 1</a>.</p>
+
+<figure id="fig6">
+  <a href="images/equation_pi.png"><img src="images/equation_pi.png" alt="PI-regulator" loading="lazy"></a>
+  <figcaption><b>Figur 6:</b> Diskret PI-regulator.</figcaption>
+</figure>
+<table>
+  <caption>Tabell 2: Innstillinger.</caption>
+  <thead><tr><th>Parameter</th><th>Verdi</th></tr></thead>
+  <tbody>
+    <tr><td>Samplingstid T<sub>s</sub></td><td>0,1 s</td></tr>
+    <tr><td>K<sub>p</sub></td><td>0,8</td></tr>
+    <tr><td>T<sub>i</sub></td><td>20 s</td></tr>
+    <tr><td>Filtertid T<sub>f</sub></td><td>1,0 s</td></tr>
+    <tr><td>Styresignal</td><td>0–5 V</td></tr>
+  </tbody>
+</table>
+
+<h2 id="filter">Lavpassfilter</h2>
+<p>Temperaturmålingen hopper litt opp og ned på grunn av støy. Et enkelt lavpassfilter jevner den ut før den går inn i
+regulatoren (<a href="#fig7">figur 7</a>). Filtertiden på 1 s er kort i forhold til luftvarmeren (23 s), så reguleringen
+blir ikke merkbart tregere.</p>
+
+<figure id="fig7">
+  <a href="images/equation_filter.png"><img src="images/equation_filter.png" alt="Lavpassfilter" loading="lazy"></a>
+  <figcaption><b>Figur 7:</b> Diskret lavpassfilter.</figcaption>
+</figure>
+
+<h2 id="drift">Simulering og ekte drift</h2>
+<p>Programmet har to moduser. I <strong>SIM</strong> brukes simulatoren, og utgangen til luftvarmeren står alltid på 0 V.
+I <strong>REAL</strong> leses den ekte sensoren, men utgangen er av til man sender <code>OUTPUT=ON</code>.
+Med <code>OUTPUT=OFF</code> går utgangen til 0 V med en gang.</p>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

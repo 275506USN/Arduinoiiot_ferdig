@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html" class="active">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi</h1>
+    <p>Arduino GIGA, PI-regulering, C#-HMI og logging til ThingSpeak</p>
+  </div>
+</div>
+
+<main>
+
+<div class="toc">
+  <strong>Innhold på siden</strong>
+  <ul>
+    <li><a href="#innledning">Innledning</a></li>
+    <li><a href="#krav">Hva systemet skal gjøre</a></li>
+    <li><a href="#oversikt">Systemoversikt</a></li>
+    <li><a href="#video">Video</a></li>
+  </ul>
+</div>
+
+<h2 id="innledning">Innledning</h2>
+<p>Her finner du en beskrivelse av et system som regulerer temperaturen i en luftvarmer. Luftvarmeren er en liten
+prosess med en vifte og et varmeelement. Et Arduino GIGA R1 WiFi-kort styrer varmen med en PI-regulator. Kortet sender
+måledata til et program på PC-en og til ThingSpeak, slik at man kan følge med både lokalt og over nett.</p>
+
+<figure id="fig1">
+  <a href="images/giga_foto.jpg"><img src="images/giga_foto.jpg" alt="Foto av Arduino GIGA R1 WiFi-kortet" loading="lazy"></a>
+  <figcaption><b>Figur 1:</b> Arduino GIGA R1 WiFi.</figcaption>
+</figure>
+
+<h2 id="krav">Hva systemet skal gjøre</h2>
+<ul>
+  <li>Regulere temperaturen med en PI-regulator som er skrevet fra bunnen av.</li>
+  <li>Filtrere bort støy fra temperaturmålingen.</li>
+  <li>Gi ut et styresignal på 0–5 V til luftvarmeren.</li>
+  <li>Ha regulator og filter i et eget Arduino-bibliotek.</li>
+  <li>Ha en simulator, slik at alt kan testes uten den fysiske luftvarmeren.</li>
+  <li>Lagre data i skyen (ThingSpeak).</li>
+  <li>La brukeren endre settpunkt og regulatorinnstillinger fra et HMI uten å laste opp ny kode.</li>
+</ul>
+
+<h2 id="oversikt">Systemoversikt</h2>
+<p>Systemet har tre deler, se <a href="#fig2">figur 2</a>. Arduino-kortet i midten gjør selve jobben: det kjører
+simulatoren, filteret og PI-regulatoren. C#-HMI-et på PC-en er koblet til med USB, og der kan man endre settpunktet og se
+en graf. Over Wi-Fi sender kortet data til ThingSpeak, som tar vare på historikken.</p>
+<p>Reguleringen skjer på Arduinoen. Den fortsetter derfor selv om PC-en eller nettet blir borte.</p>
+
+<figure id="fig2">
+  <a href="images/systemoversikt.png"><img src="images/systemoversikt.png" alt="Blokkskjema: C# HMI – USB seriell – Arduino GIGA R1 – Wi-Fi – ThingSpeak" loading="lazy"></a>
+  <figcaption><b>Figur 2:</b> Systemoversikt.</figcaption>
+</figure>
+
+<h2 id="video">Video</h2>
+<p>I videoen går jeg gjennom systemet og viser det i bruk.</p>
+<div class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/YHCuQEbrWGU" title="Videopresentasjon av luftvarmersystemet"
+          allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div>
+<p>Åpne videoen på YouTube: <a href="https://youtu.be/YHCuQEbrWGU">https://youtu.be/YHCuQEbrWGU</a></p>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

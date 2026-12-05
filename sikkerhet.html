@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cybersikkerhet – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html" class="active">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Cybersikkerhet</h1>
+    <p>Hva kan gå galt, og hva er gjort med det</p>
+  </div>
+</div>
+
+<main>
+
+<p>Når et reguleringssystem kobles på nett, åpner det for nye problemer. Det viktigste valget jeg tok var å la
+reguleringen gå lokalt på Arduinoen. Nettet brukes bare til å vise og lagre data.</p>
+<table>
+  <caption>Tabell 5: Risikoer og tiltak.</caption>
+  <thead><tr><th>Risiko</th><th>Hva kan skje</th><th>Tiltak</th></tr></thead>
+  <tbody>
+    <tr><td>Wi-Fi-passord eller API-nøkkel lekker</td><td>Andre kan bruke nettverket eller skrive til ThingSpeak-kanalen</td><td>Ligger i en egen fil (<code>arduino_secrets.h</code>) som ikke deles</td></tr>
+    <tr><td>Data sendes med HTTP</td><td>Noen på nettet kan lese API-nøkkelen og dataene</td><td>Greit for en prototype, men HTTPS bør brukes i et ferdig system</td></tr>
+    <tr><td>Feil eller falske kommandoer over USB</td><td>Settpunkt eller regulator endres</td><td>Verdiene begrenses i koden. Den som har fysisk tilgang til PC-en, kan likevel styre systemet.</td></tr>
+    <tr><td>Nettet faller ut</td><td>Ingen ny data i ThingSpeak</td><td>Reguleringen fortsetter lokalt</td></tr>
+    <tr><td>For høy temperatur</td><td>Skade på utstyr</td><td>Utgangen er begrenset til 0–5 V, og <code>OUTPUT=OFF</code> fungerer som stopp</td></tr>
+  </tbody>
+</table>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

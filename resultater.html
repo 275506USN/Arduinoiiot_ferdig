@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultater – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html" class="active">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Resultater</h1>
+    <p>Data logget i ThingSpeak</p>
+  </div>
+</div>
+
+<main>
+
+<div class="toc">
+  <strong>Innhold på siden</strong>
+  <ul>
+    <li><a href="#thingspeakres">Data fra ThingSpeak</a></li>
+    <li><a href="#hmires">HMI</a></li>
+    <li><a href="#reell">Test med ekte luftvarmer</a></li>
+  </ul>
+</div>
+
+<h2 id="thingspeakres">Data fra ThingSpeak</h2>
+<p><a href="#fig10">Figur 10</a> viser data som Arduinoen har sendt til ThingSpeak mens den kjørte i simuleringsmodus.
+Jeg endret settpunktet mellom 25 °C og 32 °C noen ganger (field2).</p>
+<ul>
+  <li><strong>Temperatur (field1):</strong> følger settpunktet opp og ned, og legger seg på riktig verdi uten å svinge.</li>
+  <li><strong>Styresignal (field3):</strong> hopper opp når settpunktet øker og faller når det senkes. Etterpå legger det seg
+      på ca. 1,4 V ved 25 °C og ca. 3,4 V ved 32 °C.</li>
+</ul>
+<p>Det stemmer med modellen: ved 25 °C trengs (25 &minus; 20) / 3,5 &asymp; 1,4 V, og ved 32 °C trengs ca. 3,4 V.</p>
+
+<figure id="fig10">
+  <div class="fig-grid">
+    <a href="images/thingspeak_field1.png"><img src="images/thingspeak_field1.png" alt="ThingSpeak-graf" loading="lazy"></a>
+    <a href="images/thingspeak_field2.png"><img src="images/thingspeak_field2.png" alt="ThingSpeak-graf" loading="lazy"></a>
+    <a href="images/thingspeak_field3.png"><img src="images/thingspeak_field3.png" alt="ThingSpeak-graf" loading="lazy"></a>
+  </div>
+  <figcaption><b>Figur 10:</b> Grafer fra ThingSpeak: filtrert temperatur (field1), settpunkt (field2) og styresignal (field3).</figcaption>
+</figure>
+
+<h2 id="hmires">HMI</h2>
+<p>Den samme oppførselen ses i HMI-et (<a href="kode.html#video1">video 1</a>): når settpunktet endres, glir temperaturen
+rolig over til den nye verdien.</p>
+
+<h2 id="reell">Test med ekte luftvarmer</h2>
+<p class="todo">TODO: Legg inn resultater fra den ekte luftvarmeren, eller fjern denne delen hvis alt er kjørt i simuleringsmodus.</p>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

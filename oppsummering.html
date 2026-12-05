@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diskusjon og konklusjon – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html" class="active">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Diskusjon og konklusjon</h1>
+    <p>Hva fungerte, og hva kan bli bedre</p>
+  </div>
+</div>
+
+<main>
+
+<h2 id="diskusjon">Diskusjon</h2>
+<p>PI-regulatoren fungerer godt på en treg prosess som denne, og grafene i ThingSpeak viser at temperaturen følger
+settpunktet uten å svinge. Det var et bevisst valg å la reguleringen gå på Arduinoen: da påvirkes den ikke av Wi-Fi eller PC-en.</p>
+<p>Verdiene i modellen (K<sub>u</sub> og &tau;) er anslag. Før systemet brukes på den ekte luftvarmeren, bør de måles,
+og regulatoren bør justeres etter det. Data sendes i dag over vanlig HTTP. Det bør byttes til HTTPS.</p>
+<p class="todo">TODO: Skriv hva som er testet på ekte maskinvare og hva som bare er simulert.</p>
+
+<h2 id="konklusjon">Konklusjon</h2>
+<ul>
+  <li>PI-regulator og lavpassfilter er skrevet fra bunnen av i et eget Arduino-bibliotek.</li>
+  <li>Simulatoren gjør at hele systemet kan testes uten luftvarmer.</li>
+  <li>Data logges til ThingSpeak, og temperaturen følger settpunktet uten svingninger.</li>
+  <li>Systemet kan styres fra et C#-HMI på PC-en.</li>
+  <li>Videre arbeid: teste på den ekte luftvarmeren, bytte til HTTPS og sikre kommandoene bedre.</li>
+</ul>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>
